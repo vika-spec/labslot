@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>My bookings</h1>
+<p class="muted">Scan the machine's QR code within 10 minutes of your slot.</p>
+{% for booking in bookings %}
+<div class="card row">
+  <div>
+    <strong>{{ booking.machine.name }}</strong>
+    <div class="muted" style="margin:0">{{ booking.start|date:"D d M, H:i" }} &middot; {{ booking.machine.location }}</div>
+  </div>
+  {% if booking.start > now %}
+  <form method="post" action="{% url 'cancel' booking.pk %}" onsubmit="return confirm('Cancel this booking?')">{% csrf_token %}<button class="secondary">Cancel</button></form>
+  {% elif booking.checked_in_at %}
+  <span class="badge">Checked in</span>
+  {% endif %}
+</div>
+{% empty %}
+<div class="card">No upcoming bookings. <a href="{% url 'home' %}">Find a slot</a></div>
+{% endfor %}
+{% if waiting %}
+<h2>Waitlist</h2>
+{% for entry in waiting %}
+<div class="card row">
+  <div><strong>{{ entry.machine.name }}</strong><div>{{ entry.start|date:"D d M, H:i" }}</div></div>
+  <form method="post" action="{% url 'leave_waitlist' entry.pk %}">{% csrf_token %}<button class="secondary">Leave</button></form>
+</div>
+{% endfor %}
+{% endif %}
+{% endblock %}

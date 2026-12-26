@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card narrow">
+<h1>{{ machine.name }}</h1>
+<form method="post">{% csrf_token %}<button>Check in</button></form>
+</div>
+{% endblock %}

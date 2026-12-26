@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <div>
+    <span class="pill">{{ machine_count }} machine{{ machine_count|pluralize }} listed</span>
+    <h1>Book lab machines <em>without the queue</em></h1>
+    <p class="muted">See free slots, reserve one in seconds and let the waitlist handle cancellations.</p>
+    <a class="button large" href="{% url 'signup' %}">Get started</a>
+    <a class="button large secondary" href="{% url 'login' %}">Log in</a>
+  </div>
+  <div class="card preview" aria-hidden="true">
+    <small class="muted">Preview</small>
+    <div class="grid">
+      <div class="slot free"><strong>09:00</strong><small>Free</small></div>
+      <div class="slot mine"><strong>10:00</strong><small>Yours</small></div>
+      <div class="slot"><strong>11:00</strong><small>Booked</small></div>
+      <div class="slot free"><strong>12:00</strong><small>Free</small></div>
+      <div class="slot waiting"><strong>13:00</strong><small>Waitlisted</small></div>
+      <div class="slot maintenance"><strong>14:00</strong><small>Maintenance</small></div>
+    </div>
+  </div>
+</section>
+<h2>How it works</h2>
+<div class="cards">
+  <div class="card"><span class="step">1</span><h3>Sign up</h3><p class="muted">Register with your email. Lab staff approve the account.</p></div>
+  <div class="card"><span class="step">2</span><h3>Book</h3><p class="muted">Pick a machine, a day and a free slot.</p></div>
+  <div class="card"><span class="step">3</span><h3>Check in</h3><p class="muted">Scan the QR code. Unused slots are released.</p></div>
+</div>
+{% endblock %}

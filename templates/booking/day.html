@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ machine.name }}</h1>
+<p class="muted">{{ machine.location }} &middot; {{ machine.slot_minutes }} minute slots &middot; {{ machine.weekly_limit }} per week</p>
+<div class="dates">
+  {% for date in dates %}
+  <a href="?date={{ date|date:'Y-m-d' }}" {% if date == day %}class="active"{% endif %}>
+    <small>{{ date|date:"D" }}</small><strong>{{ date|date:"d" }}</strong><small>{{ date|date:"M" }}</small>
+  </a>
+  {% endfor %}
+</div>
+<div class="legend">
+  <span><i class="free"></i>Free</span><span><i class="mine"></i>Yours</span>
+  <span><i class="idle"></i>Booked</span><span><i class="waiting"></i>Waitlisted</span>
+  <span><i class="maintenance"></i>Maintenance</span>
+</div>
+<div id="live">
+  <p><span class="badge {% if not free_count %}none{% endif %}">{{ free_count }} slot{{ free_count|pluralize }} left</span></p>
+  <div class="grid">
+    {% for slot in slots %}
+    <div class="slot {{ slot.state }}">
+      <strong>{{ slot.start|time:"H:i" }}</strong>
+      {% if slot.state == "free" %}
+      <form method="post" action="{% url 'book' machine.pk %}">
+        {% csrf_token %}
+        <input type="hidden" name="start" value="{{ slot.start.isoformat }}">
+        <button>Book</button>
+      </form>
+      {% elif slot.state == "booked" and slot.upcoming %}
+      <form method="post" action="{% url 'wait' machine.pk %}">
+        {% csrf_token %}
+        <input type="hidden" name="start" value="{{ slot.start.isoformat }}">
+        <button>Join waitlist</button>
+      </form>
+      {% else %}
+      <small>{% if slot.state == "mine" %}Yours{% else %}{{ slot.state|capfirst }}{% endif %}</small>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+</div>
+<script>
+  setInterval(async () => {
+    if (document.hidden) return;
+    const response = await fetch(location.href);
+    if (!response.ok) return;
+    const fresh = new DOMParser().parseFromString(await response.text(), "text/html").querySelector("#live");
+    if (fresh) document.querySelector("#live").replaceWith(fresh);
+  }, 10000);
+</script>
+{% endblock %}

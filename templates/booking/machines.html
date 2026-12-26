@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Hello, {{ user.first_name|default:user.username }}</h1>
+<p class="muted">Choose a machine to see its slots.</p>
+{% if not approved %}<p class="message info">Your account is waiting for staff approval. We will email you.</p>{% endif %}
+{% if needs_deposit %}<p class="message info"><a href="{% url 'deposit' %}">Pay the refundable deposit</a> to start booking.</p>{% endif %}
+<div class="cards stats">
+  <div class="card">Upcoming bookings<div class="stat">{{ upcoming_count }}</div></div>
+  <div class="card">On waitlists<div class="stat">{{ waiting_count }}</div></div>
+  <div class="card">Machines<div class="stat">{{ machine_count }}</div></div>
+  <div class="card">Next slot
+    {% if next_booking %}
+    <strong style="display:block">{{ next_booking.start|date:"D d M, H:i" }}</strong>{{ next_booking.machine.name }}
+    {% else %}
+    <div class="muted">Nothing booked yet</div>
+    {% endif %}
+  </div>
+</div>
+<h2>Machines</h2>
+<form class="search">
+  <input name="q" value="{{ query }}" placeholder="Search by name, place or use">
+  {% if category %}<input type="hidden" name="category" value="{{ category }}">{% endif %}
+  <button>Search</button>
+</form>
+<div class="chips">
+  <a href="?q={{ query|urlencode }}" {% if not category %}class="active"{% endif %}>All</a>
+  {% for item in categories %}
+  <a href="?category={{ item|urlencode }}&q={{ query|urlencode }}" {% if item == category %}class="active"{% endif %}>{{ item }}</a>
+  {% endfor %}
+</div>
+<div class="cards">
+  {% for machine in machines %}
+  <a class="card" href="{% url 'machine_day' machine.pk %}">
+    <div class="head">
+      {% include "booking/icon.html" with category=machine.category %}
+      <small class="tag">{{ machine.category }}</small>
+    </div>
+    <h2>{{ machine.name }}</h2>
+    <p>{{ machine.description }}</p>
+    <p class="muted">{{ machine.location }} &middot; {{ machine.opens|time:"H:i" }} to {{ machine.closes|time:"H:i" }}</p>
+    <div class="meter"><i style="width:{{ machine.free_percent }}%"></i></div>
+    <span class="badge {% if not machine.free_today %}none{% endif %}">{{ machine.free_today }} slot{{ machine.free_today|pluralize }} left today</span>
+  </a>
+  {% empty %}
+  <p>No machines found.</p>
+  {% endfor %}
+</div>
+{% endblock %}

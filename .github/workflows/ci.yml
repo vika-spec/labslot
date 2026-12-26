@@ -1,0 +1,24 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgres:16
+        env:
+          POSTGRES_DB: labslot
+          POSTGRES_USER: labslot
+          POSTGRES_PASSWORD: labslot
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U labslot" --health-interval 3s --health-retries 20
+    env:
+      DEBUG: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.txt
+      - run: python manage.py makemigrations --check
+      - run: python manage.py test

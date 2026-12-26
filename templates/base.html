@@ -1,0 +1,39 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LabSlot</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%235b5bf0'/><path d='M9 17l5 5 9-11' fill='none' stroke='white' stroke-width='3.5'/></svg>">
+  <link rel="stylesheet" href="{% static 'app.css' %}">
+</head>
+<body>
+  <header>
+    <nav>
+      <a class="logo" href="{% url 'home' %}"><span>&#10003;</span>LabSlot</a>
+      {% if user.is_authenticated %}
+      {% with page=request.resolver_match.url_name %}
+      <a href="{% url 'home' %}" {% if page == "home" %}class="active"{% endif %}>Machines</a>
+      <a href="{% url 'my_bookings' %}" {% if page == "my_bookings" %}class="active"{% endif %}>My bookings</a>
+      {% if user.is_staff %}
+      <a href="{% url 'report' %}" {% if page == "report" %}class="active"{% endif %}>Report</a>
+      <a href="{% url 'approvals' %}" {% if page == "approvals" %}class="active"{% endif %}>Approvals</a>
+      <a href="{% url 'admin:index' %}">Admin</a>
+      {% endif %}
+      <a href="{% url 'profile' %}" {% if page == "profile" %}class="active"{% endif %}>Profile</a>
+      {% endwith %}
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="secondary">Log out</button></form>
+      {% else %}
+      <span class="spacer"></span>
+      <a href="{% url 'login' %}">Log in</a>
+      <a class="button" href="{% url 'signup' %}">Sign up</a>
+      {% endif %}
+    </nav>
+  </header>
+  <main>
+    {% if messages %}<div class="toasts">{% for message in messages %}<p class="message {{ message.tags }}">{{ message }}</p>{% endfor %}</div>{% endif %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer>LabSlot &middot; Shared machine booking for campuses</footer>
+</body>
+</html>
