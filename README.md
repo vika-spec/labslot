@@ -8,12 +8,11 @@ LabSlot replaces informal booking of shared college laboratory machines with a s
 
 ### Landing page
 
-![LabSlot landing page](screenshots/landing-desktop.webp)
+![LabSlot landing page](screenshots/landing-desktop.png)
 
 ### Machine availability and booking
 
-![LabSlot machine slots](screenshots/slots-desktop.webp)
-
+![LabSlot machine slots](screenshots/slots-desktop.png)
 ## Features
 
 - Student sign-up with staff approval and welcome email
