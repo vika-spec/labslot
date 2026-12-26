@@ -28,6 +28,22 @@
   <a href="?category={{ item|urlencode }}&q={{ query|urlencode }}" {% if item == category %}class="active"{% endif %}>{{ item }}</a>
   {% endfor %}
 </div>
+{% if earliest %}
+<h2>Earliest free in {{ category }}</h2>
+<div class="grid earliest">
+  {% for slot in earliest %}
+  <div class="slot free">
+    <strong>{{ slot.start|date:"D d M, H:i" }}</strong>
+    <small>{{ slot.machine.name }}</small>
+    <form method="post" action="{% url 'book' slot.machine.pk %}">
+      {% csrf_token %}
+      <input type="hidden" name="start" value="{{ slot.start.isoformat }}">
+      <button>Book</button>
+    </form>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
 <div class="cards">
   {% for machine in machines %}
   <a class="card" href="{% url 'machine_day' machine.pk %}">

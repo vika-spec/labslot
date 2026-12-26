@@ -35,8 +35,9 @@ def home(request):
     if category:
         found = found.filter(category=category)
     machines = list(found)
+    today_slots = services.slots_for(machines, today, request.user)
     for machine in machines:
-        slots = services.day_slots(machine, today, request.user)
+        slots = today_slots[machine.pk]
         machine.free_today = sum(s["state"] == "free" for s in slots)
         machine.free_percent = round(100 * machine.free_today / len(slots)) if slots else 0
 
@@ -46,6 +47,7 @@ def home(request):
         "booking/machines.html",
         {
             "machines": machines,
+            "earliest": services.earliest_free(machines, request.user) if category else [],
             "categories": active.values_list("category", flat=True).distinct().order_by("category"),
             "category": category,
             "query": query,

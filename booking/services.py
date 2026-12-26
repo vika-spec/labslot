@@ -1,4 +1,7 @@
+import heapq
+from collections import defaultdict
 from datetime import timedelta
+from itertools import islice
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
@@ -7,7 +10,7 @@ from django.db.models import Q
 from django.utils import timezone
 
 from . import jobs
-from .models import Booking, Deposit, Machine, Profile, Waitlist
+from .models import Booking, Deposit, Machine, Maintenance, Profile, Waitlist
 
 GRACE = timedelta(minutes=10)
 
@@ -48,31 +51,58 @@ def approve(profile):
         jobs.emit("student.approved", {"email": profile.user.email}, key=f"approved:{profile.pk}")
 
 
-def day_slots(machine, date, user):
-    starts = list(machine.slot_starts(date))
-    if not starts:
-        return []
-    step = timedelta(minutes=machine.slot_minutes)
-    window_end = starts[-1] + step
-    bookings = list(machine.bookings.filter(cancelled_at=None, start__lt=window_end, end__gt=starts[0]))
-    blocks = list(machine.maintenance.filter(start__lt=window_end, end__gt=starts[0]))
-    waiting = set(
-        Waitlist.objects.filter(machine=machine, user=user, start__in=starts).values_list("start", flat=True)
-    )
+def slots_for(machines, date, user):
+    starts = {machine.pk: list(machine.slot_starts(date)) for machine in machines}
+    steps = {machine.pk: timedelta(minutes=machine.slot_minutes) for machine in machines}
+    every = [start for found in starts.values() for start in found]
+    if not every:
+        return {pk: [] for pk in starts}
+    first = min(every)
+    last = max(found[-1] + steps[pk] for pk, found in starts.items() if found)
+
+    bookings, blocks, waiting = defaultdict(list), defaultdict(list), defaultdict(set)
+    for booking in Booking.objects.filter(machine__in=machines, cancelled_at=None, start__lt=last, end__gt=first):
+        bookings[booking.machine_id].append(booking)
+    for block in Maintenance.objects.filter(machine__in=machines, start__lt=last, end__gt=first):
+        blocks[block.machine_id].append(block)
+    for pk, start in Waitlist.objects.filter(machine__in=machines, user=user, start__in=every).values_list(
+        "machine_id", "start"
+    ):
+        waiting[pk].add(start)
     now = timezone.now()
 
-    def state(start):
-        end = start + step
-        booking = next((b for b in bookings if b.start < end and b.end > start), None)
+    def state(pk, start):
+        end = start + steps[pk]
+        booking = next((b for b in bookings[pk] if b.start < end and b.end > start), None)
         if booking:
             if booking.user_id == user.id:
                 return "mine"
-            return "waiting" if start in waiting else "booked"
-        if any(m.start < end and m.end > start for m in blocks):
+            return "waiting" if start in waiting[pk] else "booked"
+        if any(m.start < end and m.end > start for m in blocks[pk]):
             return "maintenance"
         return "free" if end - now > GRACE else "past"
 
-    return [{"start": start, "state": state(start), "upcoming": start > now} for start in starts]
+    return {
+        pk: [{"start": start, "state": state(pk, start), "upcoming": start > now} for start in found]
+        for pk, found in starts.items()
+    }
+
+
+def day_slots(machine, date, user):
+    return slots_for([machine], date, user)[machine.pk]
+
+
+def earliest_free(machines, user, limit=3):
+    day, found = timezone.localdate(), []
+    while day <= last_bookable_date() and len(found) < limit:
+        slots = slots_for(machines, day, user)
+        streams = [
+            [(slot["start"], machine.name, machine) for slot in slots[machine.pk] if slot["state"] == "free"]
+            for machine in machines
+        ]
+        found += islice(heapq.merge(*streams), limit - len(found))
+        day += timedelta(days=1)
+    return [{"start": start, "machine": machine} for start, _, machine in found]
 
 
 def slot_state(machine, start, user):

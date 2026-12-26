@@ -109,3 +109,5 @@ td, th { border-bottom: 1px solid var(--line); padding: .65rem 1rem; text-align:
   .hero { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+.earliest { margin-bottom: 1.25rem; }
+.earliest form { margin-top: .5rem; }
