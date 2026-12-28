@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Profile</h1>
+<div class="card">
+  <strong>{{ user.first_name|default:user.username }}</strong>
+  <div class="muted">{{ user.email }}</div>
+  <span class="badge {% if not approved %}none{% endif %}">{% if approved %}Approved{% else %}Waiting for approval{% endif %}</span>
+  {% if deposit.is_held %}<span class="badge">Deposit paid</span>{% endif %}
+  <p><a href="{% url 'password_change' %}">Change password</a></p>
+</div>
+<h2>Booking history</h2>
+<table>
+  <tr><th>Machine</th><th>Slot</th><th>Status</th></tr>
+  {% for booking in history %}
+  <tr>
+    <td>{{ booking.machine.name }}</td>
+    <td>{{ booking.start|date:"d M, H:i" }}</td>
+    <td>{% if booking.no_show %}No-show{% elif booking.cancelled_at %}Cancelled{% elif booking.checked_in_at %}Completed{% else %}Ended{% endif %}</td>
+  </tr>
+  {% empty %}
+  <tr><td colspan="3">No past bookings.</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

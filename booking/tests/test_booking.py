@@ -7,6 +7,7 @@ from io import StringIO
 from threading import Barrier
 from unittest.mock import patch
 
+from django.conf import settings
 from django.contrib.auth.models import User
 from django.core import mail
 from django.core.exceptions import ValidationError
@@ -18,6 +19,7 @@ from django.utils import timezone
 
 from booking import jobs, schedule, services
 from booking.models import Booking, Deposit, Job, Machine, Maintenance, Profile, Waitlist
+from booking.views import checkin_url
 
 
 def make_machine(**extra):
@@ -224,12 +226,12 @@ class Pages(TestCase):
         start = tomorrow_slot(machine)
         self.client.post(reverse("book", args=[machine.pk]), {"start": start.isoformat()})
         self.assertEqual(Booking.objects.count(), 1)
-        for url in ["/", f"/machines/{machine.pk}/", "/bookings/", f"/checkin/{machine.checkin_code}/"]:
+        for url in ["/", f"/machines/{machine.pk}/", "/bookings/", checkin_url(machine)[len(settings.SITE_URL):]]:
             self.assertEqual(self.client.get(url).status_code, 200, url)
 
         self.client.force_login(User.objects.create_superuser("boss", "boss@example.com", "x"))
         admin_pages = [f"/admin/booking/{m}/" for m in ["profile", "machine", "booking", "deposit", "job", "maintenance"]]
-        for url in ["/staff/report/", f"/staff/machines/{machine.pk}/qr/", *admin_pages]:
+        for url in ["/staff/report/", f"/staff/machines/{machine.pk}/qr/", f"/staff/machines/{machine.pk}/checkin/", *admin_pages]:
             self.assertEqual(self.client.get(url).status_code, 200, url)
         booking = Booking.objects.get()
         self.client.post("/admin/booking/booking/", {"action": "cancel", "_selected_action": [booking.pk]})

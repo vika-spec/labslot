@@ -63,7 +63,7 @@ The web app never calls email, CRM or Make during a request. It saves a job in t
  
 ## Engineering highlights
  
-- **No duplicate bookings:** a partial unique constraint allows one active booking per machine and start time.
+- **No double booking:** a PostgreSQL exclusion constraint rejects overlapping bookings for a machine.
 - **Safe limits:** a row lock stops parallel requests from passing the weekly limit.
 - **Reliable side effects:** emails and syncs are stored as jobs in the same transaction, then retried with backoff.
 - **Fewer queries:** slot data is loaded in batches, so home page queries do not grow with the number of machines (38 → 11 with 10 machines).
@@ -120,7 +120,8 @@ All are optional. Add the values to `.env` (or your host's environment) and rest
 | Service | Settings | Status |
 |---|---|---|
 | Make / n8n | `AUTOMATION_WEBHOOK_URL`, `AUTOMATION_WEBHOOK_SECRET` | Tested live with Make |
-| Email | `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` | Tested with mocks |
+| Email (HTTPS API) | `BREVO_API_KEY`, `DEFAULT_FROM_EMAIL` (a verified Brevo sender) | Tested with mocks |
+| Email (SMTP) | `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` | Tested with mocks |
 | HubSpot | `HUBSPOT_TOKEN` (needs `crm.objects.contacts.write`) | Tested with mocks |
 | Razorpay | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` | Tested with mocks |
  
@@ -182,8 +183,8 @@ Day-to-day tasks are covered in the [staff guide](docs/STAFF_GUIDE.md).
  
 ## Limitations and next steps
  
-- A photographed static QR code can be reused. Next: short-lived codes.
-- Bookings are unique by start time, not by overlapping interval. Next: a database exclusion constraint.
+- Check-in codes change every 30 seconds and expire after 2 minutes, so each machine needs a screen. A photo forwarded within that window still works.
+- The screen needs a staff login. Use a separate account with staff status and no permissions.
  
 ## License
  

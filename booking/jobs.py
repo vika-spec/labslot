@@ -46,7 +46,19 @@ def post_json(url, data, headers):
 
 
 def send_email(to, subject, body):
-    send_mail(subject, body, None, [to])
+    if not settings.BREVO_API_KEY:
+        send_mail(subject, body, None, [to])
+        return
+    post_json(
+        "https://api.brevo.com/v3/smtp/email",
+        {
+            "sender": {"name": "LabSlot", "email": settings.DEFAULT_FROM_EMAIL},
+            "to": [{"email": to}],
+            "subject": subject,
+            "textContent": body,
+        },
+        {"api-key": settings.BREVO_API_KEY},
+    )
 
 
 def create_contact(email, name):

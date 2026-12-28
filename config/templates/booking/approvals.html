@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Approvals</h1>
+<p class="muted">{{ pending|length }} account{{ pending|length|pluralize }} waiting</p>
+{% for profile in pending %}
+<div class="card row">
+  <div><strong>{{ profile }}</strong><div>{{ profile.user.email }}</div></div>
+  <form method="post">{% csrf_token %}<input type="hidden" name="profile" value="{{ profile.pk }}"><button>Approve</button></form>
+</div>
+{% empty %}
+<div class="card">Everyone is approved.</div>
+{% endfor %}
+{% endblock %}

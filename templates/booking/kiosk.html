@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card narrow kiosk">
+<h1>{{ machine.name }}</h1>
+<img src="{% url 'qr' machine.pk %}" alt="Check-in QR code">
+<p>Scan to check in. The code changes every 30 seconds.</p>
+</div>
+<script>setTimeout(() => location.reload(), 30000)</script>
+{% endblock %}

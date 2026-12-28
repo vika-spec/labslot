@@ -111,3 +111,5 @@ td, th { border-bottom: 1px solid var(--line); padding: .65rem 1rem; text-align:
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 .earliest { margin-bottom: 1.25rem; }
 .earliest form { margin-top: .5rem; }
+.kiosk { text-align: center; }
+.kiosk img { width: 100%; background: #fff; border-radius: 8px; }

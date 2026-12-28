@@ -2,6 +2,8 @@ import secrets
 from datetime import datetime, timedelta
 
 from django.conf import settings
+from django.contrib.postgres.constraints import ExclusionConstraint
+from django.contrib.postgres.fields import DateTimeRangeField, RangeOperators
 from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
 from django.db import models
@@ -48,6 +50,11 @@ class Machine(models.Model):
             yield current
             current += step
 
+class TsTzRange(models.Func):
+    function = "TSTZRANGE"
+    output_field = DateTimeRangeField()
+
+
 class Booking(models.Model):
     machine = models.ForeignKey(Machine, on_delete=models.PROTECT, related_name="bookings")
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="bookings")
@@ -65,7 +72,15 @@ class Booking(models.Model):
                 fields=["machine", "start"],
                 condition=models.Q(cancelled_at__isnull=True),
                 name="one_active_booking_per_slot",
-            )
+            ),
+            ExclusionConstraint(
+                name="no_overlapping_active_bookings",
+                expressions=[
+                    ("machine", RangeOperators.EQUAL),
+                    (TsTzRange("start", "end"), RangeOperators.OVERLAPS),
+                ],
+                condition=models.Q(cancelled_at__isnull=True),
+            ),
         ]
 
     def __str__(self):

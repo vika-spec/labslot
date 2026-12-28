@@ -13,10 +13,11 @@ urlpatterns = [
     path("waitlist/<int:pk>/leave/", views.leave_waitlist, name="leave_waitlist"),
     path("profile/", views.profile, name="profile"),
     path("staff/approvals/", views.approvals, name="approvals"),
-    path("checkin/<str:code>/", views.checkin, name="checkin"),
+    path("checkin/<str:token>/", views.checkin, name="checkin"),
     path("deposit/", views.deposit, name="deposit"),
     path("deposit/callback/", views.deposit_callback, name="deposit_callback"),
     path("webhooks/razorpay/", views.razorpay_webhook, name="razorpay_webhook"),
     path("staff/machines/<int:pk>/qr/", views.qr, name="qr"),
+    path("staff/machines/<int:pk>/checkin/", views.kiosk, name="kiosk"),
     path("staff/report/", views.report, name="report"),
 ]

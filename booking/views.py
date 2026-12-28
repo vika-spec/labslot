@@ -8,6 +8,7 @@ from django.contrib import messages
 from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
+from django.core import signing
 from django.db import transaction
 from django.db.models import Q
 from django.http import HttpResponse, HttpResponseBadRequest, HttpResponseForbidden
@@ -181,8 +182,18 @@ def approvals(request):
     return render(request, "booking/approvals.html", {"pending": pending})
 
 
+def checkin_url(machine):
+    token = signing.TimestampSigner(salt="checkin").sign(machine.checkin_code)
+    return f"{settings.SITE_URL}/checkin/{token}/"
+
+
 @login_required
-def checkin(request, code):
+def checkin(request, token):
+    try:
+        code = signing.TimestampSigner(salt="checkin").unsign(token, max_age=settings.CHECKIN_TOKEN_SECONDS)
+    except signing.BadSignature:
+        messages.error(request, "That QR code has expired. Scan the current one on the machine screen.")
+        return redirect("my_bookings")
     machine = get_object_or_404(Machine, checkin_code=code)
     if request.method == "POST":
         try:
@@ -198,8 +209,13 @@ def checkin(request, code):
 def qr(request, pk):
     machine = get_object_or_404(Machine, pk=pk)
     image = io.BytesIO()
-    segno.make(f"{settings.SITE_URL}/checkin/{machine.checkin_code}/").save(image, kind="svg", scale=10)
+    segno.make(checkin_url(machine)).save(image, kind="svg", scale=10)
     return HttpResponse(image.getvalue(), content_type="image/svg+xml")
+
+
+@staff_member_required
+def kiosk(request, pk):
+    return render(request, "booking/kiosk.html", {"machine": get_object_or_404(Machine, pk=pk)})
 
 
 @staff_member_required

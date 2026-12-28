@@ -42,7 +42,7 @@ class MachineAdmin(admin.ModelAdmin):
 
     @admin.display(description="Check-in QR")
     def qr_code(self, machine):
-        return format_html('<a href="{}">Open</a>', reverse("qr", args=[machine.pk]))
+        return format_html('<a href="{}">Open</a>', reverse("kiosk", args=[machine.pk]))
 
 
 @admin.register(Booking)

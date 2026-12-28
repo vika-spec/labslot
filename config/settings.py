@@ -14,6 +14,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "django.contrib.postgres",
     "booking",
 ]
 
@@ -72,6 +73,7 @@ LOGIN_REDIRECT_URL = "home"
 LOGOUT_REDIRECT_URL = "home"
 
 BOOKING_DAYS_AHEAD = 14
+CHECKIN_TOKEN_SECONDS = 120
 
 SITE_URL = os.getenv("SITE_URL", "http://localhost:8000")
 CSRF_TRUSTED_ORIGINS = [SITE_URL]
@@ -87,6 +89,7 @@ EMAIL_USE_TLS = True
 EMAIL_TIMEOUT = 10
 EMAIL_BACKEND = f"django.core.mail.backends.{'smtp' if EMAIL_HOST else 'console'}.EmailBackend"
 DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "labslot@localhost")
+BREVO_API_KEY = os.getenv("BREVO_API_KEY", "")
 
 HUBSPOT_TOKEN = os.getenv("HUBSPOT_TOKEN", "")
 AUTOMATION_WEBHOOK_URL = os.getenv("AUTOMATION_WEBHOOK_URL", "")

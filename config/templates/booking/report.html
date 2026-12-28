@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Usage report</h1>
+<p class="muted">Last {{ days }} days</p>
+<div class="cards stats">
+  <div class="card">Bookings<div class="stat">{{ total }}</div></div>
+  <div class="card">No-show rate<div class="stat">{{ no_show_rate }}%</div></div>
+  <div class="card">New sign-ups<div class="stat">{{ signups }}</div></div>
+  <div class="card">Awaiting approval<div class="stat">{{ pending }}</div></div>
+</div>
+<h2>Bookings per day, last 14 days</h2>
+<div class="card chart">
+  {% for row in daily %}
+  <div title="{{ row.label }}: {{ row.bookings }}"><b>{{ row.bookings }}</b><i style="height:{{ row.share }}%"></i><small>{{ row.label|slice:":2" }}</small></div>
+  {% endfor %}
+</div>
+<h2>By machine</h2>
+<div class="scroll">
+  <table>
+    <tr><th>Machine</th><th>Bookings</th><th style="width:40%"></th><th>No-shows</th></tr>
+    {% for row in usage %}
+    <tr><td>{{ row.name }}</td><td>{{ row.bookings }}</td><td><div class="bar" style="width:{{ row.share }}%"></div></td><td>{{ row.no_shows }}</td></tr>
+    {% endfor %}
+  </table>
+</div>
+<h2>Busiest hours</h2>
+<table>
+  <tr><th>Starts at</th><th>Bookings</th><th style="width:50%"></th></tr>
+  {% for row in busy_hours %}
+  <tr><td>{{ row.hour }}:00</td><td>{{ row.bookings }}</td><td><div class="bar" style="width:{{ row.share }}%"></div></td></tr>
+  {% empty %}<tr><td colspan="3">No data yet.</td></tr>{% endfor %}
+</table>
+{% endblock %}
